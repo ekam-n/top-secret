@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>top-secret</title>
+
+    <!-- Tailwind build output -->
+    <link rel="stylesheet" href="./src/output.css" />
+  </head>
+
+  <body class="min-h-screen bg-black text-white antialiased transition-colors duration-700 overflow-hidden">
+    <!-- Falling hearts layer -->
+    <div
+      id="heartsLayer"
+      class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700"
+    ></div>
+
+    <!-- Wrong answer popup -->
+    <div
+      id="wrongPopup"
+      class="fixed left-1/2 top-6 -translate-x-1/2 z-50
+             px-4 py-3 rounded-2xl bg-black/70 border border-white/20 backdrop-blur-md
+             text-white text-sm sm:text-base shadow-xl
+             opacity-0 pointer-events-none transform -translate-y-2
+             transition-all duration-300"
+    >
+      wrong answer 😤 try again!
+    </div>
+
+    <main class="relative min-h-screen flex items-center justify-center px-6">
+      <!-- Intro screen -->
+      <section
+        id="introScreen"
+        class="w-full max-w-sm text-center transform transition-all duration-700"
+      >
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">
+          top-secret delivery
+        </h1>
+        <p class="mt-2 text-white/70 text-sm sm:text-base">(a little late)</p>
+
+        <button
+          id="pressMeBtn"
+          type="button"
+          class="mt-10 w-full rounded-2xl bg-white text-black font-semibold
+                 py-4 text-lg sm:text-xl shadow-lg shadow-white/10
+                 active:scale-[0.98] transition-transform select-none
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        >
+          press me
+        </button>
+      </section>
+
+      <!-- Valentine screen -->
+      <section
+        id="valentineScreen"
+        class="absolute inset-0 flex items-center justify-center px-6 opacity-0 pointer-events-none"
+      >
+        <div class="w-full max-w-md text-center">
+          <div
+            id="typedWrap"
+            class="mx-auto rounded-3xl bg-white/15 backdrop-blur-md border border-white/20
+                   p-6 sm:p-8 shadow-xl shadow-black/20
+                   transform translate-y-3 opacity-0 transition-all duration-700"
+          >
+            <p
+              id="typedText"
+              class="text-base sm:text-lg leading-relaxed text-white"
+            ></p>
+
+            <!-- Continue button -->
+            <button
+              id="nextBtn"
+              type="button"
+              class="mt-8 w-full rounded-2xl bg-white text-black font-semibold
+                     py-4 text-lg sm:text-xl shadow-lg shadow-black/20
+                     transform scale-95 opacity-0 transition-all duration-500
+                     active:scale-[0.98] select-none
+                     focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              continue
+            </button>
+
+            <!-- Question + Yes/No (hidden until Continue) -->
+            <div id="questionWrap" class="mt-8 hidden opacity-0">
+              <h2 class="text-xl sm:text-2xl font-semibold tracking-tight">
+                Will you be my valentine? 💘
+              </h2>
+
+              <div class="mt-6 grid grid-cols-2 gap-3">
+                <button
+                  id="yesBtn"
+                  type="button"
+                  class="rounded-2xl bg-white text-black font-semibold
+                         py-4 text-base sm:text-lg shadow-lg shadow-black/20
+                         active:scale-[0.98] transition-transform select-none
+                         focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                >
+                  yes
+                </button>
+
+                <button
+                  id="noBtn"
+                  type="button"
+                  class="rounded-2xl bg-white/15 text-white font-semibold border border-white/25
+                         py-4 text-base sm:text-lg
+                         active:scale-[0.98] transition-transform select-none
+                         focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                >
+                  no
+                </button>
+              </div>
+            </div>
+
+            <!-- Yes animation message (hidden until Yes) -->
+            <p id="yayText" class="mt-8 hidden text-lg sm:text-xl font-semibold">
+              YAYYYYYYYYY 💖💖💖
+            </p>
+            <!-- Cookie image that slides in on YES -->
+            <img
+              id="cookieImg"
+              src="./assets/images/cookie.png"
+              alt="cute cookie"
+              class="mx-auto mt-6 w-44 sm:w-52
+                    opacity-0 translate-y-6
+                    transition-all duration-700 ease-out
+                    pointer-events-none select-none"
+            />
+
+            <!-- Yay sound effect -->
+            <audio id="yaySfx" preload="auto" playsinline>
+              <source src="./assets/sounds/yay.mp3" type="audio/mpeg" />
+            </audio>
+
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <style>
+      /* Simple heart using a single character */
+      .heart {
+        position: absolute;
+        top: -10vh;
+        font-size: 18px;
+        opacity: 0.9;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.15));
+        animation-name: fall, sway;
+        animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: infinite, infinite;
+        will-change: transform;
+      }
+
+      @keyframes fall {
+        from { transform: translateY(-12vh); }
+        to { transform: translateY(112vh); }
+      }
+
+      @keyframes sway {
+        0% { margin-left: 0px; }
+        50% { margin-left: 18px; }
+        100% { margin-left: 0px; }
+      }
+
+      @media (min-width: 640px) {
+        .heart { font-size: 22px; }
+      }
+
+      @keyframes pop {
+        0% { transform: scale(0.96); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+    </style>
+
+    <!-- Music (put your file here) -->
+    <audio id="bgMusic" preload="auto" playsinline>
+      <source src="./assets/sounds/music.mp3" type="audio/mpeg" />
+    </audio>
+
+    <script>
+      const introScreen = document.getElementById("introScreen")
+      const valentineScreen = document.getElementById("valentineScreen")
+      const btn = document.getElementById("pressMeBtn")
+      const heartsLayer = document.getElementById("heartsLayer")
+      const typedWrap = document.getElementById("typedWrap")
+      const typedTextEl = document.getElementById("typedText")
+      const nextBtn = document.getElementById("nextBtn")
+      const bgMusic = document.getElementById("bgMusic")
+
+      const questionWrap = document.getElementById("questionWrap")
+      const yesBtn = document.getElementById("yesBtn")
+      const noBtn = document.getElementById("noBtn")
+      const wrongPopup = document.getElementById("wrongPopup")
+      const yayText = document.getElementById("yayText")
+
+      const cookieImg = document.getElementById("cookieImg")
+    const yaySfx = document.getElementById("yaySfx")
+
+
+      const message =
+        "Dear pookie, your dumb dumb boyfriend loves you a lot. Don't be mad at him! Anyways.... I am your pookie..... you are mine...... it only makes sense...... youd be my valentine!"
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms))
+      }
+
+      function setPinkBackground() {
+        document.body.classList.remove("bg-black")
+        document.body.classList.add("bg-pink-500")
+      }
+
+      function fadeIntroOut() {
+        introScreen.classList.add("opacity-0", "-translate-y-2")
+      }
+
+      function showValentineScreen() {
+        valentineScreen.classList.remove("opacity-0", "pointer-events-none")
+        valentineScreen.classList.add("opacity-100")
+        typedWrap.classList.remove("opacity-0", "translate-y-3")
+        typedWrap.classList.add("opacity-100", "translate-y-0")
+      }
+
+      function startHearts() {
+        heartsLayer.classList.remove("opacity-0")
+        heartsLayer.classList.add("opacity-100")
+
+        const heartChars = ["💗", "💖", "💕", "💘", "💞"]
+        const count = 18
+
+        heartsLayer.innerHTML = ""
+
+        for (let i = 0; i < count; i++) {
+          const h = document.createElement("div")
+          h.className = "heart"
+          h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)]
+
+          const left = Math.random() * 100
+          const fallDur = 7 + Math.random() * 7
+          const swayDur = 2.2 + Math.random() * 2.8
+          const delay = Math.random() * 2.5
+          const size = 16 + Math.random() * 14
+          const opacity = 0.55 + Math.random() * 0.45
+
+          h.style.left = left + "vw"
+          h.style.fontSize = size + "px"
+          h.style.opacity = opacity
+
+          h.style.animationDuration = fallDur + "s, " + swayDur + "s"
+          h.style.animationDelay = delay + "s, 0s"
+
+          heartsLayer.appendChild(h)
+        }
+      }
+
+      // Typing speed controls
+      const TYPE_BASE_MS = 120       // increase to slow down more (e.g., 110–140)
+      const PUNCT_MULT = 4.5        // punctuation pause multiplier
+      const SPACE_MULT = 0.55       // spaces slightly faster so it doesn't feel "stuck"
+
+      async function typeMessage(text) {
+        typedTextEl.textContent = ""
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i]
+          typedTextEl.textContent += ch
+
+          let delay = TYPE_BASE_MS
+          if (ch === " ") delay *= SPACE_MULT
+          if (ch === ".") delay *= PUNCT_MULT
+          if (ch === ",") delay *= (PUNCT_MULT - 1.8)
+          if (ch === "!") delay *= (PUNCT_MULT + 0.7)
+          if (ch === "?") delay *= (PUNCT_MULT + 0.7)
+
+          await sleep(delay)
+        }
+      }
+
+      function popNextButton() {
+        nextBtn.classList.remove("opacity-0", "scale-95")
+        nextBtn.classList.add("opacity-100", "scale-100")
+      }
+
+      function showWrongPopup() {
+        wrongPopup.classList.remove("opacity-0", "-translate-y-2", "pointer-events-none")
+        wrongPopup.classList.add("opacity-100", "translate-y-0")
+
+        setTimeout(() => {
+          wrongPopup.classList.add("opacity-0", "-translate-y-2", "pointer-events-none")
+          wrongPopup.classList.remove("opacity-100", "translate-y-0")
+        }, 1200)
+      }
+
+      btn.addEventListener("click", async () => {
+        btn.disabled = true
+        btn.textContent = "okay... 👀"
+
+        fadeIntroOut()
+
+        // start music (must be triggered by the click)
+        try {
+          bgMusic.volume = 0.6
+          bgMusic.currentTime = 0
+          bgMusic.loop = true
+          await bgMusic.play()
+        } catch (e) {
+          console.log("Audio play blocked:", e)
+        }
+
+        await sleep(650)
+
+        setPinkBackground()
+        startHearts()
+
+        await sleep(350)
+
+        showValentineScreen()
+        await sleep(500)
+
+        await typeMessage(message)
+        await sleep(250)
+
+        popNextButton()
+      })
+
+      nextBtn.addEventListener("click", async () => {
+        // Hide continue button
+        nextBtn.classList.add("opacity-0", "scale-95")
+        nextBtn.disabled = true
+
+        await sleep(250)
+
+        // Show question
+        questionWrap.classList.remove("hidden")
+        // trigger fade-in
+        requestAnimationFrame(() => {
+          questionWrap.classList.remove("opacity-0")
+          questionWrap.classList.add("opacity-100")
+          questionWrap.style.animation = "pop 500ms ease-out"
+        })
+      })
+
+      noBtn.addEventListener("click", () => {
+        showWrongPopup()
+      })
+
+      yesBtn.addEventListener("click", async () => {
+        // Play yay sound
+        try {
+          yaySfx.volume = 0.9
+          yaySfx.currentTime = 0
+          await yaySfx.play()
+        } catch (e) {
+          console.log("SFX blocked:", e)
+        }
+
+        // Hide question
+        questionWrap.classList.add("opacity-0")
+        await sleep(250)
+        questionWrap.classList.add("hidden")
+
+        // Cute yes text
+        yayText.classList.remove("hidden")
+        yayText.classList.add("animate-bounce")
+
+        // Slide in cookie image
+        cookieImg.classList.remove("opacity-0", "translate-y-6")
+        cookieImg.classList.add("opacity-100", "translate-y-0")
+      })
+
+    </script>
+  </body>
+</html>
